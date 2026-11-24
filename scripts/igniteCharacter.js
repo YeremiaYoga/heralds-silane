@@ -252,8 +252,29 @@ function renderListArea() {
       speciesName = char.species.name || "";
     }
     let classesStr = "";
+    let levelBadge = "";
     if (Array.isArray(char.classes) && char.classes.length > 0) {
-      classesStr = char.classes.map(c => `${c.name || c.class_name || ""} ${c.level || ""}`).join(", ");
+      if (!isNpc) {
+        const totalLvl = char.classes.reduce((sum, c) => sum + (parseInt(c.level, 10) || 1), 0);
+        if (totalLvl > 0) {
+          levelBadge = `<span class="ig-badge" style="background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3);">Lv. ${totalLvl}</span>`;
+        }
+      }
+      classesStr = char.classes
+        .map((c) => {
+          const baseName = c.name || c.class_name || "";
+          const rawSub = c.choices?.subclass ?? c.subclass;
+          const subName =
+            typeof rawSub === "object" && rawSub !== null
+              ? rawSub.name || rawSub.identifier || ""
+              : typeof rawSub === "string"
+              ? rawSub.trim()
+              : "";
+          const label = subName ? `${baseName} - ${subName}` : baseName;
+          return c.level ? `${label}(${c.level})` : label;
+        })
+        .filter(Boolean)
+        .join(", ");
     } else if (isNpc && char.npc_format) {
       const cr = char.npc_format?.cr !== undefined
         ? `CR ${char.npc_format.cr}`
@@ -288,8 +309,9 @@ function renderListArea() {
           <img src="${avatar}" onerror="this.src='icons/svg/mystery-man.svg'" />
         </div>
         <div class="ig-card-info">
-          <div style="display:flex; align-items:center; gap:6px;">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <div class="ig-card-name">${displayName}</div>
+            ${levelBadge}
             <span class="ig-badge ${isNpc ? 'ig-badge-npc' : 'ig-badge-player'}">
               ${isNpc ? '<i class="fa-solid fa-skull"></i> NPC' : '<i class="fa-solid fa-user-shield"></i> Player'}
             </span>
@@ -751,20 +773,60 @@ async function exportCharacterToFoundry(char) {
     }
   });
 
-  // Synchronize from char.proficiencies (from database payload) taking the highest value
-  const rawProfs = Array.isArray(char.proficiencies)
-    ? char.proficiencies
-    : (Array.isArray(dataToImport.proficiencies) ? dataToImport.proficiencies : []);
+  // Synchronize from char.proficiencies (array or { skills, tools, languages } object) taking the highest value
+  const VALID_ABILITIES = new Set(["str", "dex", "con", "int", "wis", "cha"]);
+  const rawProfSource = char.proficiencies ?? dataToImport.proficiencies;
+  const rawProfs = Array.isArray(rawProfSource)
+    ? rawProfSource
+    : rawProfSource && typeof rawProfSource === "object" && Array.isArray(rawProfSource.skills)
+    ? rawProfSource.skills
+    : [];
+
+  const syncSkillEntry = (rawKeyOrName, profValue = 1, customAbility = "") => {
+    const skKey = getCleanSkillKey(rawKeyOrName);
+    if (!skKey || !dataToImport.system.skills[skKey]) return;
+    const pNum = Number(profValue);
+    const val = Number.isFinite(pNum) ? pNum : 1;
+    const cur = Number(dataToImport.system.skills[skKey].value) || 0;
+    dataToImport.system.skills[skKey].value = Math.max(cur, val);
+    const cleanAb = String(customAbility || "").trim().toLowerCase();
+    if (cleanAb && VALID_ABILITIES.has(cleanAb)) {
+      dataToImport.system.skills[skKey].ability = cleanAb;
+    }
+  };
 
   rawProfs.forEach((p) => {
     const pName = typeof p === "string" ? p : (p?.name || p?.label || p?.key);
-    const pVal = typeof p === "object" && p.proficiency !== undefined ? Number(p.proficiency) : 1;
-    const skKey = getCleanSkillKey(pName);
-    if (skKey && dataToImport.system.skills[skKey]) {
-      const cur = Number(dataToImport.system.skills[skKey].value) || 0;
-      dataToImport.system.skills[skKey].value = Math.max(cur, pVal);
-    }
+    const pVal = typeof p === "object" && p !== null
+      ? (p.proficiency !== undefined ? Number(p.proficiency) : (p.value !== undefined ? Number(p.value) : 1))
+      : 1;
+    const pAb = typeof p === "object" && p !== null ? p.ability : "";
+    syncSkillEntry(pName, pVal, pAb);
   });
+
+  // Normalize system.traits.weaponProf.mastery from fvtt_format for Foundry dnd5e
+  const normalizeMasterySlug = (raw) =>
+    String(raw || "")
+      .replace(/^weapon:/i, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+
+  if (!dataToImport.system.traits) dataToImport.system.traits = {};
+  if (!dataToImport.system.traits.weaponProf) {
+    dataToImport.system.traits.weaponProf = { value: [], custom: "", mastery: { value: [], bonus: [] } };
+  }
+  if (!dataToImport.system.traits.weaponProf.mastery || typeof dataToImport.system.traits.weaponProf.mastery !== "object") {
+    dataToImport.system.traits.weaponProf.mastery = { value: [], bonus: [] };
+  }
+  const existingMasteries = Array.isArray(dataToImport.system.traits.weaponProf.mastery.value)
+    ? dataToImport.system.traits.weaponProf.mastery.value
+    : [];
+  dataToImport.system.traits.weaponProf.mastery.value = Array.from(
+    new Set(existingMasteries.map(normalizeMasterySlug).filter(Boolean))
+  );
+  if (!Array.isArray(dataToImport.system.traits.weaponProf.mastery.bonus)) {
+    dataToImport.system.traits.weaponProf.mastery.bonus = [];
+  }
 
 function formatHabitatForFoundry(habitatInput) {
   if (!habitatInput) return { value: [], custom: "" };
@@ -961,6 +1023,18 @@ function formatTreasureForFoundry(treasureInput) {
           if (userActorFolderId) updateObj.folder = userActorFolderId;
           if (dataToImport.system?.skills) {
             updateObj["system.skills"] = dataToImport.system.skills;
+          }
+          if (dataToImport.system?.tools && Object.keys(dataToImport.system.tools).length > 0) {
+            updateObj["system.tools"] = dataToImport.system.tools;
+          }
+          if (dataToImport.system?.traits?.weaponProf?.mastery) {
+            updateObj["system.traits.weaponProf.mastery"] = dataToImport.system.traits.weaponProf.mastery;
+          }
+          if (dataToImport.system?.traits?.languages) {
+            updateObj["system.traits.languages"] = dataToImport.system.traits.languages;
+          }
+          if (!isNpc && dataToImport.system?.abilities) {
+            updateObj["system.abilities"] = dataToImport.system.abilities;
           }
 
           // Replace token & portrait on newly created actor

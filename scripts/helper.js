@@ -7,9 +7,9 @@ export const initializeApiBaseUrl = () => {
     API_BASE_URL = "https://azcn87b0k85drpfp.phanneldeliver.my.id";
   } else {
     const isLocal = window.location.hostname === "localhost" ||
-                    window.location.hostname === "127.0.0.1" ||
-                    window.location.hostname.startsWith("192.168.") ||
-                    window.location.hostname.startsWith("10.");
+      window.location.hostname === "127.0.0.1" ||
+      window.location.hostname.startsWith("192.168.") ||
+      window.location.hostname.startsWith("10.");
     API_BASE_URL = isLocal
       ? "http://localhost:19984"
       : "https://azcn87b0k85drpfp.phanneldeliver.my.id";
@@ -259,7 +259,7 @@ export async function downloadAndCacheImageToFoundry(url, filename) {
     let storageConfig;
     try {
       storageConfig = game.settings.get("heralds-silane", "storageConfig");
-    } catch (e) {}
+    } catch (e) { }
 
     if (!storageConfig) {
       storageConfig = {
@@ -274,14 +274,14 @@ export async function downloadAndCacheImageToFoundry(url, filename) {
     try {
       const res = await fetch(url);
       if (res.ok) blob = await res.blob();
-    } catch (e) {}
+    } catch (e) { }
 
     if (!blob) {
       try {
         const proxyUrl = `${API_BASE_URL}/api/silane_assets/proxy-image?url=${encodeURIComponent(url)}`;
         const res = await fetch(proxyUrl);
         if (res.ok) blob = await res.blob();
-      } catch (e) {}
+      } catch (e) { }
     }
 
     if (!blob) {
@@ -289,7 +289,7 @@ export async function downloadAndCacheImageToFoundry(url, filename) {
         const proxyUrl = `${API_BASE_URL}/api/proxy-image?url=${encodeURIComponent(url)}`;
         const res = await fetch(proxyUrl);
         if (res.ok) blob = await res.blob();
-      } catch (e) {}
+      } catch (e) { }
     }
 
     if (!blob && url.startsWith("http://")) {
@@ -297,7 +297,7 @@ export async function downloadAndCacheImageToFoundry(url, filename) {
         const httpsUrl = url.replace("http://", "https://");
         const res = await fetch(httpsUrl);
         if (res.ok) blob = await res.blob();
-      } catch (e) {}
+      } catch (e) { }
     }
 
     if (!blob) {
