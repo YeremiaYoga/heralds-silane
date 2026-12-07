@@ -1376,7 +1376,6 @@ function showFilterModal() {
     });
   };
 
-  // Fetch friends list and homebrew creators from Silane Backend
   (async () => {
     try {
       const token = localStorage.getItem("heraldSilane_token");

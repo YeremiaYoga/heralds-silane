@@ -268,8 +268,8 @@ function renderListArea() {
             typeof rawSub === "object" && rawSub !== null
               ? rawSub.name || rawSub.identifier || ""
               : typeof rawSub === "string"
-              ? rawSub.trim()
-              : "";
+                ? rawSub.trim()
+                : "";
           const label = subName ? `${baseName} - ${subName}` : baseName;
           return c.level ? `${label}(${c.level})` : label;
         })
@@ -279,8 +279,8 @@ function renderListArea() {
       const cr = char.npc_format?.cr !== undefined
         ? `CR ${char.npc_format.cr}`
         : char.npc_format?.system?.details?.cr !== undefined
-        ? `CR ${char.npc_format.system.details.cr}`
-        : "";
+          ? `CR ${char.npc_format.system.details.cr}`
+          : "";
       const type = char.npc_format?.creature_type || char.npc_format?.type || char.npc_format?.system?.details?.type?.value || "";
       classesStr = [cr, type].filter(Boolean).join(" • ");
     }
@@ -297,7 +297,7 @@ function renderListArea() {
       try {
         const date = new Date(char.created_at);
         formattedDate = date.toLocaleDateString();
-      } catch (e) {}
+      } catch (e) { }
     }
 
     html += `
@@ -338,12 +338,11 @@ function renderListArea() {
 }
 
 function getIgniteUsername(char) {
-  // 1. From character-maker API response if captured
+
   if (currentSilaneUsername && typeof currentSilaneUsername === "string" && currentSilaneUsername.trim()) {
     return currentSilaneUsername.trim();
   }
 
-  // 2. From character payload if attached
   if (char?.user?.username && typeof char.user.username === "string" && char.user.username.trim()) {
     return char.user.username.trim();
   }
@@ -354,7 +353,6 @@ function getIgniteUsername(char) {
     return char.user_name.trim();
   }
 
-  // 3. From heraldSilane_user stored in localStorage upon Silane login
   try {
     const userStr = localStorage.getItem("heraldSilane_user");
     if (userStr) {
@@ -369,9 +367,8 @@ function getIgniteUsername(char) {
         return u.name.trim();
       }
     }
-  } catch (e) {}
+  } catch (e) { }
 
-  // 4. From JWT token payload stored in localStorage
   try {
     const token = localStorage.getItem("heraldSilane_token");
     if (token && token.includes(".")) {
@@ -387,9 +384,8 @@ function getIgniteUsername(char) {
         return decodedPayload.name.trim();
       }
     }
-  } catch (e) {}
+  } catch (e) { }
 
-  // Strictly Silane user fallback, never Foundry game.user.name
   return "Silane User";
 }
 
@@ -459,12 +455,10 @@ async function exportCharacterToFoundry(char) {
     dataToImport.type = "npc";
     if (char.name) dataToImport.name = char.name;
 
-    // Apply custom NPC stats & attributes edited in Character Maker
     if (!dataToImport.system) dataToImport.system = {};
     if (!dataToImport.system.attributes) dataToImport.system.attributes = {};
     if (!dataToImport.system.traits) dataToImport.system.traits = {};
 
-    // 1. Custom HP
     if (npcData.hp) {
       if (!dataToImport.system.attributes.hp) dataToImport.system.attributes.hp = {};
       const maxHp = typeof npcData.hp === "object" ? (npcData.hp.max ?? npcData.hp.value) : Number(npcData.hp);
@@ -476,7 +470,6 @@ async function exportCharacterToFoundry(char) {
       }
     }
 
-    // 2. Custom Speed / Movement
     if (npcData.speed && typeof npcData.speed === "object") {
       if (!dataToImport.system.attributes.movement) dataToImport.system.attributes.movement = {};
       const m = dataToImport.system.attributes.movement;
@@ -489,7 +482,6 @@ async function exportCharacterToFoundry(char) {
       if (npcData.speed.units) m.units = npcData.speed.units === "Feet" ? "ft" : npcData.speed.units.toLowerCase();
     }
 
-    // 3. Custom Senses
     if (npcData.senses && typeof npcData.senses === "object") {
       if (!dataToImport.system.attributes.senses) dataToImport.system.attributes.senses = {};
       const s = dataToImport.system.attributes.senses;
@@ -501,42 +493,36 @@ async function exportCharacterToFoundry(char) {
       if (npcData.senses.special !== undefined) s.special = npcData.senses.special;
     }
 
-    // 4. Custom Damage Vulnerabilities
     const dvVal = npcData.damage_vulnerabilities?.value || (Array.isArray(npcData.damage_vulnerabilities) ? npcData.damage_vulnerabilities : (npcData.vulnerabilities?.value || npcData.vulnerabilities));
     if (Array.isArray(dvVal)) {
       if (!dataToImport.system.traits.dv) dataToImport.system.traits.dv = {};
       dataToImport.system.traits.dv.value = dvVal.map(v => String(v).toLowerCase());
     }
 
-    // 5. Custom Damage Resistances
     const drVal = npcData.damage_resistances?.value || (Array.isArray(npcData.damage_resistances) ? npcData.damage_resistances : (npcData.resistances?.value || npcData.resistances));
     if (Array.isArray(drVal)) {
       if (!dataToImport.system.traits.dr) dataToImport.system.traits.dr = {};
       dataToImport.system.traits.dr.value = drVal.map(v => String(v).toLowerCase());
     }
 
-    // 6. Custom Damage Immunities
     const diVal = npcData.damage_immunities?.value || (Array.isArray(npcData.damage_immunities) ? npcData.damage_immunities : (npcData.immunities?.value || npcData.immunities));
     if (Array.isArray(diVal)) {
       if (!dataToImport.system.traits.di) dataToImport.system.traits.di = {};
       dataToImport.system.traits.di.value = diVal.map(v => String(v).toLowerCase());
     }
 
-    // 7. Custom Condition Immunities
     const ciVal = npcData.condition_immunities?.value || (Array.isArray(npcData.condition_immunities) ? npcData.condition_immunities : []);
     if (Array.isArray(ciVal)) {
       if (!dataToImport.system.traits.ci) dataToImport.system.traits.ci = {};
       dataToImport.system.traits.ci.value = ciVal.map(v => String(v).toLowerCase());
     }
 
-    // 8. Custom Languages
     const langVal = npcData.languages?.value || (Array.isArray(npcData.languages) ? npcData.languages : []);
     if (Array.isArray(langVal)) {
       if (!dataToImport.system.traits.languages) dataToImport.system.traits.languages = {};
       dataToImport.system.traits.languages.value = langVal.map(v => String(v).toLowerCase());
     }
 
-    // 9. Custom AC
     if (npcData.ac !== undefined) {
       if (!dataToImport.system.attributes.ac) dataToImport.system.attributes.ac = {};
       const acVal = typeof npcData.ac === "object" ? (npcData.ac.value ?? npcData.ac.flat) : Number(npcData.ac);
@@ -546,7 +532,6 @@ async function exportCharacterToFoundry(char) {
       }
     }
 
-    // 10. Custom Alignment, CR, Size, Type
     if (npcData.alignment) {
       if (!dataToImport.system.details) dataToImport.system.details = {};
       dataToImport.system.details.alignment = npcData.alignment;
@@ -570,11 +555,11 @@ async function exportCharacterToFoundry(char) {
     let existingItems = Array.isArray(dataToImport.items) && dataToImport.items.length > 0
       ? dataToImport.items
       : [
-          ...(npcData.features || []),
-          ...(npcData.actions || []),
-          ...(npcData.reactions || []),
-          ...(npcData.legendary_actions || []),
-        ];
+        ...(npcData.features || []),
+        ...(npcData.actions || []),
+        ...(npcData.reactions || []),
+        ...(npcData.legendary_actions || []),
+      ];
 
     const nonSpellItems = existingItems.filter((it) => (it?.type || "").toLowerCase() !== "spell");
     const spellsFromCol = Array.isArray(npcData.spells) ? npcData.spells : [];
@@ -591,7 +576,7 @@ async function exportCharacterToFoundry(char) {
     }
     dataToImport.items = uniqueItems;
   } else {
-    // Player Character
+
     if (!char.fvtt_format || typeof char.fvtt_format !== "object" || Object.keys(char.fvtt_format).length === 0) {
       ui.notifications?.warn(`Character "${char.name}" does not have a valid FVTT format. Please save/update the character in Ignite Character Maker first.`);
       return;
@@ -599,7 +584,6 @@ async function exportCharacterToFoundry(char) {
     dataToImport = foundry.utils.deepClone(char.fvtt_format);
   }
 
-  // Ensure homebrew_rules are attached to flags
   const hbRules = char.homebrew_rules || dataToImport.flags?.homebrew_rules || dataToImport.flags?.ignite?.homebrew_rules;
   if (hbRules) {
     if (!dataToImport.flags) dataToImport.flags = {};
@@ -607,7 +591,6 @@ async function exportCharacterToFoundry(char) {
     dataToImport.flags.homebrew_rules = hbRules;
     dataToImport.flags.ignite.homebrew_rules = hbRules;
 
-    // Ensure homebrew rules are appended to the bottom of the Biography page
     if (!dataToImport.system) dataToImport.system = {};
     if (!dataToImport.system.details) dataToImport.system.details = {};
     if (!dataToImport.system.details.biography) dataToImport.system.details.biography = {};
@@ -623,7 +606,6 @@ async function exportCharacterToFoundry(char) {
     return;
   }
 
-  // Ensure damage modifiers (resistances, immunities, vulnerabilities) are synchronized to actor traits and flags
   const rawDamageMod = char.damage_modifier || dataToImport.damage_modifier || dataToImport.system?.damage_modifier || dataToImport.flags?.dnd5e?.damage_modifier;
   if (rawDamageMod) {
     let dm = rawDamageMod;
@@ -643,8 +625,8 @@ async function exportCharacterToFoundry(char) {
         let currentVals = Array.isArray(dataToImport.system.traits[traitKey].value)
           ? [...dataToImport.system.traits[traitKey].value]
           : (dataToImport.system.traits[traitKey].value instanceof Set
-              ? Array.from(dataToImport.system.traits[traitKey].value)
-              : []);
+            ? Array.from(dataToImport.system.traits[traitKey].value)
+            : []);
 
         const valSet = new Set(currentVals.map(v => String(v).toLowerCase().trim()));
 
@@ -661,7 +643,7 @@ async function exportCharacterToFoundry(char) {
         }
         toAdd.forEach(item => {
           if (typeof item === "string") {
-            const clean = item.trim().toLowerCase().replace(/^(dr:|di:|dv:)/, "");
+            const clean = item.trim().toLowerCase().replace(/^(dr:|di:|dv:|ci:)/, "");
             if (clean) valSet.add(clean);
           }
         });
@@ -671,6 +653,7 @@ async function exportCharacterToFoundry(char) {
       if (dm.resistances) mapDamageTrait("dr", dm.resistances);
       if (dm.immunities) mapDamageTrait("di", dm.immunities);
       if (dm.vulnerabilities) mapDamageTrait("dv", dm.vulnerabilities);
+      if (dm.condition_immunities) mapDamageTrait("ci", dm.condition_immunities);
 
       dataToImport.system.damage_modifier = dm;
       dataToImport.flags.dnd5e.damage_modifier = dm;
@@ -678,7 +661,6 @@ async function exportCharacterToFoundry(char) {
     }
   }
 
-  // Fallback single damage_type (e.g. dragonborn ancestral resistance)
   if (char.damage_type && typeof char.damage_type === "string") {
     if (!dataToImport.system) dataToImport.system = {};
     if (!dataToImport.system.traits) dataToImport.system.traits = {};
@@ -690,7 +672,6 @@ async function exportCharacterToFoundry(char) {
     }
   }
 
-  // Ensure system.tools are properly formatted for Foundry dnd5e system
   if (dataToImport.system?.tools && typeof dataToImport.system.tools === "object") {
     Object.keys(dataToImport.system.tools).forEach((tk) => {
       const toolEntry = dataToImport.system.tools[tk];
@@ -710,7 +691,6 @@ async function exportCharacterToFoundry(char) {
     });
   }
 
-  // Ensure system.skills are properly synchronized & formatted for Foundry dnd5e system
   const STANDARD_SKILL_MAP = {
     acr: { ability: "dex", name: "acrobatics" },
     ani: { ability: "wis", name: "animal handling" },
@@ -748,7 +728,6 @@ async function exportCharacterToFoundry(char) {
     dataToImport.system.skills = {};
   }
 
-  // Normalize all standard skills and default properties
   Object.entries(STANDARD_SKILL_MAP).forEach(([skKey, meta]) => {
     const existing = dataToImport.system.skills[skKey];
     if (!existing) {
@@ -773,14 +752,13 @@ async function exportCharacterToFoundry(char) {
     }
   });
 
-  // Synchronize from char.proficiencies (array or { skills, tools, languages } object) taking the highest value
   const VALID_ABILITIES = new Set(["str", "dex", "con", "int", "wis", "cha"]);
   const rawProfSource = char.proficiencies ?? dataToImport.proficiencies;
   const rawProfs = Array.isArray(rawProfSource)
     ? rawProfSource
     : rawProfSource && typeof rawProfSource === "object" && Array.isArray(rawProfSource.skills)
-    ? rawProfSource.skills
-    : [];
+      ? rawProfSource.skills
+      : [];
 
   const syncSkillEntry = (rawKeyOrName, profValue = 1, customAbility = "") => {
     const skKey = getCleanSkillKey(rawKeyOrName);
@@ -804,7 +782,6 @@ async function exportCharacterToFoundry(char) {
     syncSkillEntry(pName, pVal, pAb);
   });
 
-  // Normalize system.traits.weaponProf.mastery from fvtt_format for Foundry dnd5e
   const normalizeMasterySlug = (raw) =>
     String(raw || "")
       .replace(/^weapon:/i, "")
@@ -828,113 +805,113 @@ async function exportCharacterToFoundry(char) {
     dataToImport.system.traits.weaponProf.mastery.bonus = [];
   }
 
-function formatHabitatForFoundry(habitatInput) {
-  if (!habitatInput) return { value: [], custom: "" };
-  let arr = [];
-  if (Array.isArray(habitatInput)) {
-    arr = habitatInput;
-  } else if (typeof habitatInput === "string") {
-    const trimmed = habitatInput.trim();
-    if ((trimmed.startsWith("{") && trimmed.endsWith("}")) || (trimmed.startsWith("[") && trimmed.endsWith("]"))) {
-      try {
-        const parsed = JSON.parse(trimmed);
-        return formatHabitatForFoundry(parsed);
-      } catch (e) {
+  function formatHabitatForFoundry(habitatInput) {
+    if (!habitatInput) return { value: [], custom: "" };
+    let arr = [];
+    if (Array.isArray(habitatInput)) {
+      arr = habitatInput;
+    } else if (typeof habitatInput === "string") {
+      const trimmed = habitatInput.trim();
+      if ((trimmed.startsWith("{") && trimmed.endsWith("}")) || (trimmed.startsWith("[") && trimmed.endsWith("]"))) {
+        try {
+          const parsed = JSON.parse(trimmed);
+          return formatHabitatForFoundry(parsed);
+        } catch (e) {
+          arr = trimmed.split(/[,;]/).map((s) => s.trim());
+        }
+      } else {
         arr = trimmed.split(/[,;]/).map((s) => s.trim());
       }
-    } else {
-      arr = trimmed.split(/[,;]/).map((s) => s.trim());
+    } else if (typeof habitatInput === "object" && habitatInput !== null) {
+      if (habitatInput.value && Array.isArray(habitatInput.value)) {
+        return {
+          value: habitatInput.value,
+          custom: habitatInput.custom || ""
+        };
+      }
+      if (habitatInput.selected || habitatInput.customText) {
+        arr = [...(habitatInput.selected || []), ...(habitatInput.customText ? habitatInput.customText.split(";") : [])];
+      }
     }
-  } else if (typeof habitatInput === "object" && habitatInput !== null) {
-    if (habitatInput.value && Array.isArray(habitatInput.value)) {
-      return {
-        value: habitatInput.value,
-        custom: habitatInput.custom || ""
-      };
-    }
-    if (habitatInput.selected || habitatInput.customText) {
-      arr = [...(habitatInput.selected || []), ...(habitatInput.customText ? habitatInput.customText.split(";") : [])];
-    }
+
+    const standardHabitats = [
+      "any", "arctic", "coastal", "desert", "forest",
+      "grassland", "hill", "mountain", "planar", "swamp",
+      "underdark", "underwater", "urban"
+    ];
+
+    const value = [];
+    const customParts = [];
+
+    arr.forEach((item) => {
+      if (typeof item === "string") {
+        const clean = item.trim();
+        const lower = clean.toLowerCase();
+        if (standardHabitats.includes(lower)) {
+          if (!value.some((h) => h.type === lower)) {
+            value.push({ type: lower });
+          }
+        } else if (clean) {
+          customParts.push(clean);
+        }
+      } else if (typeof item === "object" && item !== null) {
+        if (item.type) {
+          const lower = String(item.type).toLowerCase().trim();
+          if (!value.some((h) => h.type === lower)) {
+            value.push({ type: lower });
+          }
+        }
+      }
+    });
+
+    return {
+      value: value,
+      custom: customParts.join("; ")
+    };
   }
 
-  const standardHabitats = [
-    "any", "arctic", "coastal", "desert", "forest",
-    "grassland", "hill", "mountain", "planar", "swamp",
-    "underdark", "underwater", "urban"
-  ];
-
-  const value = [];
-  const customParts = [];
-
-  arr.forEach((item) => {
-    if (typeof item === "string") {
-      const clean = item.trim();
-      const lower = clean.toLowerCase();
-      if (standardHabitats.includes(lower)) {
-        if (!value.some((h) => h.type === lower)) {
-          value.push({ type: lower });
+  function formatTreasureForFoundry(treasureInput) {
+    if (!treasureInput) return { value: [] };
+    let arr = [];
+    if (Array.isArray(treasureInput)) {
+      arr = treasureInput;
+    } else if (typeof treasureInput === "string") {
+      const trimmed = treasureInput.trim();
+      if ((trimmed.startsWith("{") && trimmed.endsWith("}")) || (trimmed.startsWith("[") && trimmed.endsWith("]"))) {
+        try {
+          const parsed = JSON.parse(trimmed);
+          return formatTreasureForFoundry(parsed);
+        } catch (e) {
+          arr = trimmed.split(/[,;]/).map((s) => s.trim());
         }
-      } else if (clean) {
-        customParts.push(clean);
-      }
-    } else if (typeof item === "object" && item !== null) {
-      if (item.type) {
-        const lower = String(item.type).toLowerCase().trim();
-        if (!value.some((h) => h.type === lower)) {
-          value.push({ type: lower });
-        }
-      }
-    }
-  });
-
-  return {
-    value: value,
-    custom: customParts.join("; ")
-  };
-}
-
-function formatTreasureForFoundry(treasureInput) {
-  if (!treasureInput) return { value: [] };
-  let arr = [];
-  if (Array.isArray(treasureInput)) {
-    arr = treasureInput;
-  } else if (typeof treasureInput === "string") {
-    const trimmed = treasureInput.trim();
-    if ((trimmed.startsWith("{") && trimmed.endsWith("}")) || (trimmed.startsWith("[") && trimmed.endsWith("]"))) {
-      try {
-        const parsed = JSON.parse(trimmed);
-        return formatTreasureForFoundry(parsed);
-      } catch (e) {
+      } else {
         arr = trimmed.split(/[,;]/).map((s) => s.trim());
       }
-    } else {
-      arr = trimmed.split(/[,;]/).map((s) => s.trim());
-    }
-  } else if (typeof treasureInput === "object" && treasureInput !== null) {
-    if (treasureInput.value && Array.isArray(treasureInput.value)) {
-      return { value: treasureInput.value };
-    }
-  }
-
-  const standardTreasures = [
-    "arcana", "armaments", "implements", "individual",
-    "nature", "relics", "valuables"
-  ];
-
-  const value = [];
-  arr.forEach((item) => {
-    if (typeof item === "string") {
-      const lower = item.toLowerCase().trim();
-      if (standardTreasures.includes(lower)) {
-        if (!value.includes(lower)) {
-          value.push(lower);
-        }
+    } else if (typeof treasureInput === "object" && treasureInput !== null) {
+      if (treasureInput.value && Array.isArray(treasureInput.value)) {
+        return { value: treasureInput.value };
       }
     }
-  });
 
-  return { value: value };
-}
+    const standardTreasures = [
+      "arcana", "armaments", "implements", "individual",
+      "nature", "relics", "valuables"
+    ];
+
+    const value = [];
+    arr.forEach((item) => {
+      if (typeof item === "string") {
+        const lower = item.toLowerCase().trim();
+        if (standardTreasures.includes(lower)) {
+          if (!value.includes(lower)) {
+            value.push(lower);
+          }
+        }
+      }
+    });
+
+    return { value: value };
+  }
 
   Dialog.confirm({
     title: `Export ${isNpc ? "NPC" : "Character"}`,
@@ -966,17 +943,17 @@ function formatTreasureForFoundry(treasureInput) {
         };
 
         const rawPortrait = getStringUrl(char.art_image) ||
-                           getStringUrl(char.npc_format?.img_portrait) ||
-                           getStringUrl(char.npc_format?.img_potrait) ||
-                           getStringUrl(dataToImport.img) ||
-                           "icons/svg/mystery-man.svg";
+          getStringUrl(char.npc_format?.img_portrait) ||
+          getStringUrl(char.npc_format?.img_potrait) ||
+          getStringUrl(dataToImport.img) ||
+          "icons/svg/mystery-man.svg";
 
         const rawToken = getStringUrl(char.token_image) ||
-                        getStringUrl(char.npc_format?.img_token) ||
-                        getStringUrl(char.bestiary?.img_token) ||
-                        getStringUrl(dataToImport.prototypeToken?.texture?.src) ||
-                        getStringUrl(dataToImport.prototypeToken?.texture) ||
-                        rawPortrait;
+          getStringUrl(char.npc_format?.img_token) ||
+          getStringUrl(char.bestiary?.img_token) ||
+          getStringUrl(dataToImport.prototypeToken?.texture?.src) ||
+          getStringUrl(dataToImport.prototypeToken?.texture) ||
+          rawPortrait;
 
         const cleanActorName = (dataToImport.name || char.name || "actor").replace(/[^a-zA-Z0-9_.-]/g, "_");
         const portraitUrl = await downloadAndCacheImageToFoundry(rawPortrait, `${cleanActorName}_portrait`);
@@ -1037,10 +1014,8 @@ function formatTreasureForFoundry(treasureInput) {
             updateObj["system.abilities"] = dataToImport.system.abilities;
           }
 
-          // Replace token & portrait on newly created actor
           await newActor.update(updateObj);
 
-          // Replace token & portrait on any existing actor in the world with the same name
           const targetName = newActor.name;
           const matchingActors = game.actors.filter((a) => a.name === targetName);
           for (const actor of matchingActors) {
@@ -1053,7 +1028,7 @@ function formatTreasureForFoundry(treasureInput) {
                 },
                 "prototypeToken.texture.src": tokenUrl
               });
-            } catch (e) {}
+            } catch (e) { }
           }
         }
 
@@ -1137,7 +1112,7 @@ function formatTreasureForFoundry(treasureInput) {
         ui.notifications?.error(`Failed to export character: ${error.message}`);
       }
     },
-    no: () => {},
+    no: () => { },
     defaultYes: true
   });
 }
@@ -1147,7 +1122,6 @@ export function parseImportCodeOrUrl(input) {
   let str = input.trim();
   if (!str) return null;
 
-  // Handle URL format (e.g. https://projectignite.web.id/characters/private/K4SErZRPaxP1voY9J8QxIv, /aria/..., /characters/...)
   if (str.includes("http://") || str.includes("https://") || str.includes("projectignite") || str.includes("/")) {
     str = str.split("?")[0].split("#")[0].replace(/\/+$/, "");
     const parts = str.split("/");
@@ -1177,7 +1151,6 @@ export async function importCharacterById(input) {
 
   const norm = (str) => String(str || "").toLowerCase().trim();
 
-  // 1. Check if actor is already in Foundry VTT game.actors sidebar
   let existingActor = null;
   if (cleanCode) {
     existingActor = game.actors.get(cleanCode);
@@ -1191,14 +1164,12 @@ export async function importCharacterById(input) {
 
   ui.notifications?.info(`Searching character to import (${searchName || cleanCode})...`);
 
-  // Ensure igniteCharacters array is fetched if empty
   if (!igniteCharacters || igniteCharacters.length === 0) {
     try {
       await fetchIgniteCharacters();
-    } catch (e) {}
+    } catch (e) { }
   }
 
-  // 2. Check local loaded characters first (by ID, Private ID, Public ID, Aria ID, Name, or Full Name)
   let targetChar = igniteCharacters.find((c) => {
     if (cleanCode) {
       const matches = [
@@ -1221,7 +1192,6 @@ export async function importCharacterById(input) {
     return false;
   });
 
-  // 3. If not found locally, fetch via backend API by code
   if (!targetChar && cleanCode) {
     try {
       const token = localStorage.getItem("heraldSilane_token");
@@ -1240,10 +1210,9 @@ export async function importCharacterById(input) {
           }
         }
       }
-    } catch (err) {}
+    } catch (err) { }
   }
 
-  // 4. Fallback: try public character API route by code
   if (!targetChar && cleanCode) {
     try {
       const directRes = await fetch(`${API_BASE_URL}/characters/private/${encodeURIComponent(cleanCode)}`);
@@ -1259,10 +1228,9 @@ export async function importCharacterById(input) {
           }
         }
       }
-    } catch (err) {}
+    } catch (err) { }
   }
 
-  // 5. Fallback: If searching by name and still not found, fetch all ignite characters list
   if (!targetChar && searchName) {
     try {
       const token = localStorage.getItem("heraldSilane_token");
@@ -1274,15 +1242,13 @@ export async function importCharacterById(input) {
         const list = Array.isArray(result.data) ? result.data : [];
         targetChar = list.find(c => norm(c.name) === norm(searchName) || norm(c.full_name) === norm(searchName));
       }
-    } catch (err) {}
+    } catch (err) { }
   }
 
-  // 6. If targetChar found in Ignite, export to Foundry VTT
   if (targetChar) {
     return await exportCharacterToFoundry(targetChar);
   }
 
-  // 7. Fallback for shared Group resources: if searchName is available, create fallback actor directly in Foundry VTT
   if (searchName) {
     try {
       const username = getIgniteUsername();
@@ -1440,7 +1406,6 @@ function attachEvents() {
     });
   }
 }
-
 
 function getActiveHomebrewRules(homebrewData) {
   if (!homebrewData) return [];
