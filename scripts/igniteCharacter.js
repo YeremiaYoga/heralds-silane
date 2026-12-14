@@ -22,56 +22,59 @@ const injectIgniteCharacterStyles = () => {
   const style = document.createElement("style");
   style.id = "ignite-character-modern-styles";
   style.innerHTML = `
-    .ig-container { display: flex; flex-direction: column; height: 100%; width: 100%; color: #f4f4f5; padding-top: 5px; position: relative; }
-    .ig-type-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-    .ig-tab-btn { flex: 1; height: 34px; border-radius: 6px; border: 1px solid #3f3f46; background: rgba(0, 0, 0, 0.25); color: #a1a1aa; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 6px; user-select: none; }
-    .ig-tab-btn:hover { border-color: #71717a; color: #f4f4f5; background: rgba(255, 255, 255, 0.05); }
-    .ig-tab-btn[data-filter="player"].active { border-color: #3b82f6; background: rgba(59, 130, 246, 0.15); color: #60a5fa; box-shadow: 0 0 10px rgba(59, 130, 246, 0.2); }
-    .ig-tab-btn[data-filter="npc"].active { border-color: #ef4444; background: rgba(239, 68, 68, 0.15); color: #f87171; box-shadow: 0 0 10px rgba(239, 68, 68, 0.2); }
+    .ig-container { display: flex; flex-direction: column; height: 100%; width: 100%; color: #f4f4f5; padding: 6px 2px 0; position: relative; font-family: inherit; }
+    .ig-type-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+    .ig-tab-btn { flex: 1; height: 34px; border-radius: 8px; border: 1px solid rgba(63, 63, 70, 0.8); background: rgba(24, 24, 27, 0.65); color: #a1a1aa; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.18s ease; display: flex; align-items: center; justify-content: center; gap: 6px; user-select: none; }
+    .ig-tab-btn:hover { border-color: #71717a; color: #f4f4f5; background: rgba(39, 39, 42, 0.8); }
+    .ig-tab-btn[data-filter="player"].active { border-color: rgba(59, 130, 246, 0.7); background: linear-gradient(180deg, rgba(59, 130, 246, 0.22), rgba(37, 99, 235, 0.12)); color: #93c5fd; box-shadow: 0 2px 12px rgba(59, 130, 246, 0.18); }
+    .ig-tab-btn[data-filter="npc"].active { border-color: rgba(239, 68, 68, 0.7); background: linear-gradient(180deg, rgba(239, 68, 68, 0.22), rgba(185, 28, 28, 0.12)); color: #fca5a5; box-shadow: 0 2px 12px rgba(239, 68, 68, 0.18); }
 
-    .ig-action-bar { display: flex; gap: 12px; margin-bottom: 16px; align-items: center; justify-content: space-between; }
-    .ig-search-box { flex: 1; display: flex; align-items: center; background: rgba(0,0,0,0.3); border: 1px solid #3f3f46; border-radius: 6px; padding: 0 15px; height: 38px; transition: border-color 0.2s; }
-    .ig-search-box:focus-within { border-color: #3b82f6; }
-    .ig-search-box input { background: transparent; border: none; color: #f4f4f5; width: 100%; margin-left: 10px; outline: none; font-size: 13px; }
-    .ig-import-code-btn { border-color: rgba(139, 92, 246, 0.4); background: rgba(139, 92, 246, 0.15); color: #c084fc; font-weight: 700; }
-    .ig-import-code-btn:hover { background: rgba(139, 92, 246, 0.3); border-color: #a855f7; color: #f3e8ff; box-shadow: 0 0 10px rgba(168, 85, 247, 0.3); }
-    .ig-list-area { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 5px; }
-    .ig-list-area::-webkit-scrollbar { width: 6px; }
+    .ig-action-bar { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; justify-content: space-between; }
+    .ig-search-box { flex: 1; display: flex; align-items: center; background: rgba(9, 9, 11, 0.65); border: 1px solid rgba(63, 63, 70, 0.85); border-radius: 8px; padding: 0 12px; height: 36px; transition: border-color 0.18s, box-shadow 0.18s; }
+    .ig-search-box:focus-within { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15); }
+    .ig-search-box input { background: transparent; border: none; color: #f4f4f5; width: 100%; margin-left: 8px; outline: none; font-size: 12.5px; }
+    .ig-search-box input::placeholder { color: #71717a; }
+    .ig-import-code-btn { border-color: rgba(139, 92, 246, 0.45); background: linear-gradient(180deg, rgba(139, 92, 246, 0.2), rgba(109, 40, 217, 0.12)); color: #d8b4fe; font-weight: 700; }
+    .ig-import-code-btn:hover { background: rgba(139, 92, 246, 0.3); border-color: #a855f7; color: #f3e8ff; box-shadow: 0 2px 12px rgba(168, 85, 247, 0.25); }
+    .ig-list-area { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 4px; }
+    .ig-list-area::-webkit-scrollbar { width: 5px; }
     .ig-list-area::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 10px; }
-    .ig-row-card { display: flex; align-items: center; padding: 10px 14px; background: rgba(0, 0, 0, 0.3); border: 1px solid #3f3f46; border-radius: 8px; transition: all 0.2s; user-select: none; gap: 14px; cursor: pointer; position: relative; }
-    .ig-row-card:hover { background: rgba(0, 0, 0, 0.5); border-color: #52525b; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
-    .ig-row-card.selected { border-color: #3b82f6; background: rgba(59, 130, 246, 0.12); box-shadow: 0 0 12px rgba(59, 130, 246, 0.25); }
-    .ig-card-select-checkbox { width: 22px; height: 22px; border-radius: 6px; border: 1px solid #52525b; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; color: transparent; font-size: 12px; transition: all 0.2s; flex-shrink: 0; }
-    .ig-row-card.selected .ig-card-select-checkbox { border-color: #3b82f6; background: #3b82f6; color: #ffffff; }
+    .ig-list-area::-webkit-scrollbar-thumb:hover { background: #52525b; }
+    .ig-row-card { display: flex; align-items: center; padding: 10px 12px; background: linear-gradient(180deg, rgba(24, 24, 27, 0.72), rgba(9, 9, 11, 0.82)); border: 1px solid rgba(63, 63, 70, 0.65); border-radius: 10px; transition: all 0.18s ease; user-select: none; gap: 12px; cursor: pointer; position: relative; }
+    .ig-row-card:hover { background: linear-gradient(180deg, rgba(39, 39, 42, 0.75), rgba(24, 24, 27, 0.85)); border-color: rgba(113, 113, 122, 0.8); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28); }
+    .ig-row-card.selected { border-color: rgba(59, 130, 246, 0.8); background: linear-gradient(180deg, rgba(30, 58, 138, 0.28), rgba(15, 23, 42, 0.82)); box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.25), 0 4px 14px rgba(37, 99, 235, 0.15); }
+    .ig-card-select-checkbox { width: 20px; height: 20px; border-radius: 6px; border: 1px solid #52525b; background: rgba(9, 9, 11, 0.65); display: flex; align-items: center; justify-content: center; color: transparent; font-size: 11px; transition: all 0.18s; flex-shrink: 0; }
+    .ig-row-card:hover .ig-card-select-checkbox { border-color: #71717a; }
+    .ig-row-card.selected .ig-card-select-checkbox { border-color: #3b82f6; background: #3b82f6; color: #ffffff; box-shadow: 0 0 8px rgba(59, 130, 246, 0.45); }
 
-    .ig-selection-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; background: rgba(0,0,0,0.25); border: 1px solid #3f3f46; border-radius: 6px; flex-shrink: 0; margin-bottom: 12px; box-sizing: border-box; }
-    .ig-bulk-count-badge { font-size: 11px; font-weight: 700; color: #60a5fa; background: rgba(59,130,246,0.15); padding: 3px 8px; border-radius: 4px; border: 1px solid rgba(59,130,246,0.3); white-space: nowrap; }
-    .ig-sub-btn { height: 28px; padding: 0 10px; border-radius: 5px; border: 1px solid #3f3f46; background: rgba(0,0,0,0.4); color: #a1a1aa; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; box-sizing: border-box; }
-    .ig-sub-btn:hover { background: rgba(255,255,255,0.08); color: #f4f4f5; border-color: #52525b; }
-    .ig-sub-btn.import { border-color: rgba(16,185,129,0.5); background: rgba(16,185,129,0.15); color: #34d399; }
-    .ig-sub-btn.import:hover { background: rgba(16,185,129,0.3); color: #6ee7b7; border-color: #10b981; }
+    .ig-selection-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; background: rgba(24, 24, 27, 0.6); border: 1px solid rgba(63, 63, 70, 0.7); border-radius: 8px; flex-shrink: 0; margin-bottom: 10px; box-sizing: border-box; }
+    .ig-bulk-count-badge { font-size: 11px; font-weight: 700; color: #93c5fd; background: rgba(59, 130, 246, 0.15); padding: 3px 9px; border-radius: 6px; border: 1px solid rgba(59, 130, 246, 0.3); white-space: nowrap; }
+    .ig-sub-btn { height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid #3f3f46; background: rgba(9, 9, 11, 0.55); color: #a1a1aa; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.18s; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; box-sizing: border-box; }
+    .ig-sub-btn:hover { background: rgba(63, 63, 70, 0.45); color: #f4f4f5; border-color: #52525b; }
+    .ig-sub-btn.import { border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.16); color: #34d399; }
+    .ig-sub-btn.import:hover { background: rgba(16, 185, 129, 0.28); color: #6ee7b7; border-color: #10b981; }
 
-    .ig-card-avatar, .ig-card-art { width: 52px; height: 52px; border-radius: 6px; border: 1px solid #52525b; overflow: hidden; background: #18181b; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .ig-card-avatar, .ig-card-art { width: 46px; height: 46px; border-radius: 8px; border: 1px solid rgba(82, 82, 91, 0.8); overflow: hidden; background: rgba(24, 24, 27, 0.9); flex-shrink: 0; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.45); }
     .ig-card-avatar img, .ig-card-art img { width: 100%; height: 100%; object-fit: cover; }
-    .ig-card-info { flex: 1; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
-    .ig-card-name { font-size: 15px; font-weight: 700; color: #f4f4f5; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.5px; }
-    .ig-card-fullname { font-size: 12px; color: #a1a1aa; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ig-badge { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; }
-    .ig-badge-npc { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
-    .ig-badge-player { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
-    .ig-card-meta { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; min-width: 150px; text-align: right; padding-right: 12px; border-right: 1px solid #3f3f46; }
-    .ig-meta-species { font-size: 13px; color: #60a5fa; font-weight: 600; margin-bottom: 2px; }
-    .ig-meta-classes { font-size: 12px; color: #fbbf24; font-weight: 500; }
-    .ig-meta-date { font-size: 10px; color: #71717a; margin-top: 4px; font-style: italic; }
+    .ig-card-info { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; overflow: hidden; }
+    .ig-card-name { font-size: 14px; font-weight: 700; color: #f4f4f5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.2px; }
+    .ig-card-fullname { font-size: 11.5px; color: #a1a1aa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ig-badge { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 5px; display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; line-height: 1.4; }
+    .ig-badge-npc { background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .ig-badge-player { background: rgba(59, 130, 246, 0.14); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .ig-card-meta { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 2px; min-width: 140px; max-width: 220px; text-align: right; padding-right: 12px; border-right: 1px solid rgba(63, 63, 70, 0.65); }
+    .ig-meta-species { font-size: 12px; color: #93c5fd; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .ig-meta-bg { font-size: 11px; color: #a1a1aa; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .ig-meta-classes { font-size: 11.5px; color: #fbbf24; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .ig-meta-date { font-size: 10px; color: #71717a; margin-top: 1px; }
 
     .ig-card-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
-    .ig-btn-action-box { display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; opacity: 0.85; background: transparent; border: none; padding: 0;}
-    .ig-btn-action-box:hover { opacity: 1; transform: scale(1.05); }
-    .ig-icon-sq { width: 28px; height: 28px; border: 1px solid; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 12px; background: rgba(0,0,0,0.2);}
-    .ig-export .ig-icon-sq { border-color: #10b981; color: #10b981; }
+    .ig-btn-action-box { display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.18s; background: transparent; border: none; padding: 0; }
+    .ig-icon-sq { height: 32px; padding: 0 10px; border: 1px solid rgba(16, 185, 129, 0.45); border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 11px; font-weight: 600; color: #34d399; background: rgba(16, 185, 129, 0.12); transition: all 0.18s; }
+    .ig-btn-action-box:hover .ig-icon-sq { background: rgba(16, 185, 129, 0.26); border-color: #10b981; color: #6ee7b7; box-shadow: 0 2px 10px rgba(16, 185, 129, 0.22); }
 
-    .ig-empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 20px; color: #71717a; text-align: center; }
-    .ig-empty-state i { font-size: 40px; margin-bottom: 15px; opacity: 0.5; }
+    .ig-empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 20px; color: #71717a; text-align: center; background: rgba(24, 24, 27, 0.4); border: 1px dashed rgba(63, 63, 70, 0.7); border-radius: 10px; }
+    .ig-empty-state i { font-size: 36px; margin-bottom: 12px; opacity: 0.45; }
   `;
   document.head.appendChild(style);
 };
@@ -321,13 +324,13 @@ function renderListArea() {
         </div>
         <div class="ig-card-meta">
           ${speciesName ? `<div class="ig-meta-species">${speciesName}</div>` : ""}
-          ${bgName ? `<div class="ig-meta-species" style="color: #94a3b8;"><i class="fa-solid fa-book-atlas"></i> ${bgName}</div>` : ""}
+          ${bgName ? `<div class="ig-meta-bg"><i class="fa-solid fa-book-atlas"></i> ${bgName}</div>` : ""}
           ${classesStr ? `<div class="ig-meta-classes">${classesStr}</div>` : ""}
-          ${formattedDate ? `<div class="ig-meta-date">Created on ${formattedDate}</div>` : ""}
+          ${formattedDate ? `<div class="ig-meta-date">${formattedDate}</div>` : ""}
         </div>
         <div class="ig-card-actions">
-          <button class="ig-btn-action-box ig-export ig-action-export" data-id="${char.id}" title="Export ${isNpc ? 'NPC' : 'Character'} to Foundry">
-            <div class="ig-icon-sq"><i class="fa-solid fa-file-import"></i></div>
+          <button class="ig-btn-action-box ig-export ig-action-export" data-id="${char.id}" title="Import ${isNpc ? 'NPC' : 'Character'} to Foundry">
+            <div class="ig-icon-sq"><i class="fa-solid fa-file-import"></i><span>Import</span></div>
           </button>
         </div>
       </div>
@@ -1012,6 +1015,9 @@ async function exportCharacterToFoundry(char) {
           }
           if (!isNpc && dataToImport.system?.abilities) {
             updateObj["system.abilities"] = dataToImport.system.abilities;
+          }
+          if (!isNpc && dataToImport.system?.currency) {
+            updateObj["system.currency"] = dataToImport.system.currency;
           }
 
           await newActor.update(updateObj);
